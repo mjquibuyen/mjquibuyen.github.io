@@ -1,0 +1,1009 @@
+<title>Mark Jason Quibuyen — Systems Developer &amp; Network Administrator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+  :root {
+    --bg: #0c1117;
+    --panel: #131a23;
+    --panel-2: #1a2330;
+    --ink: #e8edf4;
+    --muted: #8b98a9;
+    --hairline: #232e3d;
+    --accent: #45d4ff;
+    --accent-deep: #1ba6d8;
+    --on-accent: #051019;
+    --teal: #3ecfaa;
+    --glow: rgba(69, 212, 255, 0.16);
+    --grid-line: rgba(139, 152, 169, 0.07);
+
+    --display: "Bahnschrift SemiBold", "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, ui-monospace, monospace;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+
+    --fs-xs: 0.7rem;
+    --fs-sm: 0.84rem;
+    --fs-base: 0.97rem;
+    --fs-md: 1.1rem;
+    --fs-lg: 1.35rem;
+    --fs-xl: clamp(1.6rem, 2.6vw, 2.1rem);
+    --fs-num: clamp(2.4rem, 4.5vw, 3.6rem);
+    --fs-mega: clamp(2.4rem, 6.5vw, 4.8rem);
+    --fs-giga: clamp(2.4rem, 8vw, 6rem);
+
+    --gap: 0.9rem;
+    --pad: 1.4rem;
+
+    color-scheme: dark light;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f1f3f6;
+      --panel: #ffffff;
+      --panel-2: #e7ebf0;
+      --ink: #171e28;
+      --muted: #5d6b7d;
+      --hairline: #d7dee7;
+      --accent: #0072a3;
+      --accent-deep: #005a82;
+      --on-accent: #ffffff;
+      --teal: #0f7a5c;
+      --glow: rgba(0, 114, 163, 0.13);
+      --grid-line: rgba(93, 107, 125, 0.09);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1117;
+    --panel: #131a23;
+    --panel-2: #1a2330;
+    --ink: #e8edf4;
+    --muted: #8b98a9;
+    --hairline: #232e3d;
+    --accent: #45d4ff;
+    --accent-deep: #1ba6d8;
+    --on-accent: #051019;
+    --teal: #3ecfaa;
+    --glow: rgba(69, 212, 255, 0.16);
+    --grid-line: rgba(139, 152, 169, 0.07);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f1f3f6;
+    --panel: #ffffff;
+    --panel-2: #e7ebf0;
+    --ink: #171e28;
+    --muted: #5d6b7d;
+    --hairline: #d7dee7;
+    --accent: #0072a3;
+    --accent-deep: #005a82;
+    --on-accent: #ffffff;
+    --teal: #0f7a5c;
+    --glow: rgba(0, 114, 163, 0.13);
+    --grid-line: rgba(93, 107, 125, 0.09);
+  }
+
+  * { box-sizing: border-box; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(ellipse 70% 45% at 50% -5%, var(--glow), transparent 70%),
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 56px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 56px);
+    background-repeat: no-repeat, repeat, repeat;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  h1, h2, h3 { margin: 0; }
+  p { margin: 0; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+
+  /* ================= system bar ================= */
+  .sysbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem clamp(1rem, 3vw, 2.5rem);
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+  }
+  .sysbar .sys-id { color: var(--muted); text-transform: uppercase; }
+  .sysbar .sys-id b { color: var(--accent); font-weight: 400; }
+  .theme-btn {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--hairline);
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ================= bento shell ================= */
+  .shell {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--gap);
+  }
+
+  .tile {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    padding: var(--pad);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .tile:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -24px var(--glow), 0 0 0 1px var(--glow);
+  }
+  .tile.tick::before {
+    content: "+";
+    position: absolute;
+    top: 0.35rem; right: 0.55rem;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    opacity: 0.7;
+    z-index: 2;
+  }
+
+  .c12 { grid-column: span 12; }
+  .c8  { grid-column: span 8; }
+  .c7  { grid-column: span 7; }
+  .c6  { grid-column: span 6; }
+  .c5  { grid-column: span 5; }
+  .c4  { grid-column: span 4; }
+  .c3  { grid-column: span 3; }
+
+  /* ================= shared bits ================= */
+  .tag-label {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--pad);
+  }
+  .tag-label b { color: var(--accent); font-weight: 400; }
+
+  .divider {
+    grid-column: span 12;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 1.4rem;
+  }
+  .divider::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+  .divider b { color: var(--accent); font-weight: 400; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    padding: 0.75rem 1.4rem;
+    border: 1px solid var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .btn-solid { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .btn-solid:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: var(--on-accent); transform: translateY(-2px); }
+  .btn-line { color: var(--accent); background: transparent; }
+  .btn-line:hover { background: var(--glow); transform: translateY(-2px); }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    margin-right: 0.45rem;
+    animation: blink 2.4s ease-in-out infinite;
+    vertical-align: 0.05em;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* ================= hero ================= */
+  .hero-tile {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    min-height: 24rem;
+  }
+  .hero-content { flex: 1 1 30rem; max-width: 40rem; }
+  .hero-kicker {
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    color: var(--teal);
+    margin-bottom: 1rem;
+  }
+  .hero-name {
+    font-family: var(--display);
+    font-size: var(--fs-mega);
+    font-weight: 700;
+    line-height: 0.98;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .hero-name span { color: var(--accent); }
+  .hero-role {
+    font-family: var(--mono);
+    font-size: var(--fs-md);
+    color: var(--ink);
+    margin-top: 0.9rem;
+  }
+  .hero-pitch { color: var(--muted); max-width: 32rem; margin-top: 0.6rem; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+
+  /* --- ID card photo, right side --- */
+  .id-card {
+    margin: 0;
+    flex: 0 0 auto;
+    width: clamp(12rem, 24vw, 16rem);
+    background: var(--panel-2);
+    border: 1px solid var(--hairline);
+    position: relative;
+    box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.55);
+  }
+  .id-card::before, .id-card::after {
+    content: "";
+    position: absolute;
+    width: 15px; height: 15px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .id-card::before { top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+  .id-card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+  .id-head {
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .id-photo { padding: 0.65rem; }
+  .id-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+  }
+  .id-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    padding: 0.55rem 0.75rem 0.65rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.05em;
+  }
+  .id-name { color: var(--ink); }
+  .id-ver { color: var(--teal); white-space: nowrap; }
+
+  /* ================= clock + profile ================= */
+  .clock-tile { justify-content: space-between; background: var(--panel-2); }
+  .clock-time {
+    font-family: var(--mono);
+    font-size: var(--fs-num);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .clock-date { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); margin-top: 0.4rem; }
+  .clock-meta {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--teal);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 2;
+  }
+  .clock-meta .loc { color: var(--muted); display: block; }
+
+  .profile-text { color: var(--muted); font-size: var(--fs-sm); }
+  .profile-text + .profile-text { margin-top: 0.7rem; }
+  .profile-text b { color: var(--ink); font-weight: 600; }
+
+  /* ================= stats ================= */
+  .stat-tile { min-height: 8.5rem; justify-content: space-between; }
+  .stat-num {
+    font-family: var(--display);
+    font-size: var(--fs-num);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-cap {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ================= marquee ================= */
+  .marquee-tile { padding: 0.9rem 0; overflow: hidden; }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 2.4rem;
+    animation: scroll 36s linear infinite;
+  }
+  .marquee-tile:hover .marquee-track { animation-play-state: paused; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-seq {
+    display: flex;
+    gap: 2.4rem;
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .marquee-seq i { font-style: normal; color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; flex-wrap: wrap; width: auto; padding: 0 var(--pad); }
+    .marquee-seq { flex-wrap: wrap; gap: 0.8rem 2.4rem; white-space: normal; }
+    .marquee-seq[aria-hidden="true"] { display: none; }
+  }
+
+  /* ================= deployment / xp ================= */
+  .dep-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
+  .dep-head h3 { font-family: var(--display); font-size: var(--fs-xl); text-transform: uppercase; }
+  .dep-org { font-family: var(--mono); font-size: var(--fs-sm); color: var(--accent); }
+  .uptime {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--teal);
+    border: 1px solid var(--teal);
+    padding: 0.1rem 0.5rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .dep-list { margin: 0.6rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: var(--fs-sm); }
+  .dep-list li { margin-bottom: 0.35rem; }
+  .dep-list li::marker { color: var(--accent); }
+
+  .log { display: flex; flex-direction: column; gap: 1rem; }
+  .log-entry {
+    display: grid;
+    grid-template-columns: 10.5rem 1fr;
+    gap: 0.9rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--hairline);
+  }
+  .log-entry:first-child { border-top: none; padding-top: 0; }
+  .log-when {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.2rem;
+    letter-spacing: 0.04em;
+  }
+  .log-what b { font-family: var(--display); font-size: var(--fs-md); text-transform: uppercase; display: block; }
+  .log-what span { font-family: var(--mono); font-size: var(--fs-xs); color: var(--accent); }
+  .log-what ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: var(--fs-sm); }
+  .log-what li { margin-bottom: 0.25rem; }
+  .log-what li::marker { color: var(--accent); }
+
+  /* ================= projects ================= */
+  .proj-tile { justify-content: space-between; }
+  .proj-tile h3 {
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    text-transform: uppercase;
+    line-height: 1.15;
+    margin-bottom: 0.4rem;
+  }
+  .proj-stack { font-family: var(--mono); font-size: var(--fs-xs); color: var(--accent); letter-spacing: 0.06em; margin-bottom: 0.8rem; }
+  .proj-tile ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: var(--fs-sm); }
+  .proj-tile li { margin-bottom: 0.3rem; }
+  .proj-tile li::marker { color: var(--accent); }
+  .proj-metric {
+    margin-top: 1.2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+  }
+  .proj-metric b {
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    color: var(--teal);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .proj-metric span { font-size: var(--fs-xs); color: var(--muted); }
+
+  /* ================= modules (skills) ================= */
+  .mod-tile .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .mod-tag {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    border: 1px solid var(--hairline);
+    background: var(--panel-2);
+    color: var(--ink);
+    padding: 0.3rem 0.6rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .mod-tag:hover { border-color: var(--accent); color: var(--accent); }
+  .mod-tag.hot { border-color: var(--accent); color: var(--accent); }
+  .mod-note { color: var(--muted); font-size: var(--fs-sm); margin-top: 0.8rem; }
+
+  /* ================= certs ================= */
+  .cert-rows { display: flex; flex-direction: column; }
+  .cert-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px dashed var(--hairline);
+    font-size: var(--fs-sm);
+  }
+  .cert-row:first-of-type { border-top: none; padding-top: 0; }
+  .cert-row em {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--teal);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .edu-tile p { color: var(--muted); font-size: var(--fs-sm); }
+  .edu-tile .big { font-family: var(--display); font-size: var(--fs-lg); text-transform: uppercase; color: var(--ink); margin-top: 0.2rem; }
+  .edu-tile .row + .row { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hairline); }
+
+  /* ================= contact ================= */
+  .contact-tile {
+    background: var(--panel-2);
+    align-items: flex-start;
+    padding: clamp(1.6rem, 4vw, 3rem);
+  }
+  .contact-mega {
+    font-family: var(--display);
+    font-size: var(--fs-giga);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+  }
+  .contact-mega span { color: var(--accent); }
+  .contact-sub { color: var(--muted); margin-top: 0.9rem; max-width: 36rem; }
+  .contact-ctas { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
+
+  .foot {
+    grid-column: span 12;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    padding: 1rem 0.2rem 0;
+    letter-spacing: 0.06em;
+  }
+
+  /* ================= responsive ================= */
+  @media (max-width: 60rem) {
+    .c8, .c7, .c6, .c5 { grid-column: span 12; }
+    .c4 { grid-column: span 6; }
+    .c3 { grid-column: span 6; }
+    .hero-tile { flex-direction: column; align-items: flex-start; min-height: 0; }
+    .hero-content { flex: 1 1 auto; max-width: 100%; }
+    .id-card { order: -1; align-self: center; width: min(70%, 13rem); }
+  }
+  @media (max-width: 40rem) {
+    .c4, .c3 { grid-column: span 6; }
+    .log-entry { grid-template-columns: 1fr; gap: 0.2rem; }
+    .cert-row { flex-direction: column; gap: 0.1rem; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .sysbar { display: none; }
+    .tile { break-inside: avoid; }
+    .reveal { opacity: 1; transform: none; }
+    .marquee-track { animation: none; }
+  }
+</style>
+
+<div class="sysbar">
+  <span class="sys-id"><b>MJQ.SYS</b> // PORTFOLIO — SYSTEMS &amp; NETWORK</span>
+  <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle light or dark theme">◐ THEME</button>
+</div>
+
+<div class="shell">
+  <div class="bento">
+
+    <!-- ===== hero ===== -->
+    <header class="tile tick c12 hero-tile">
+      <figure class="id-card">
+        <figcaption class="id-head"><span class="status-dot"></span>PERSONNEL FILE</figcaption>
+        <div class="id-photo">
+        <img src="data:image/jpeg;base64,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" alt="Portrait of Mark Jason Quibuyen" />
+        </div>
+        <div class="id-foot">
+          <span class="id-name">MARK JASON QUIBUYEN</span>
+          <span class="id-ver">✓ VERIFIED</span>
+        </div>
+      </figure>
+      <div class="hero-content">
+        <p class="hero-kicker"><span class="status-dot"></span>SYSTEMS DEVELOPER / NETWORK ADMINISTRATOR</p>
+        <h1 class="hero-name">Mark Jason<br /><span>Quibuyen</span></h1>
+        <p class="hero-role">I build systems. I run networks. Both stay up.</p>
+        <p class="hero-pitch">
+          HRIS and payroll platforms built from the database up — plus the
+          Active Directory, Microsoft 365, and firewall infrastructure that
+          keeps a whole company running.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-solid" href="mailto:mjquibuyen10@gmail.com">Hire me</a>
+          <a class="btn btn-line" href="#projects">See the work</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== profile + clock ===== -->
+    <section class="tile tick c8 reveal">
+      <p class="tag-label">PROFILE — README.MD</p>
+      <p class="profile-text">
+        <b>IT Engineer and Systems Developer</b> with hands-on experience in
+        network administration and business systems development. Skilled in
+        Active Directory and Microsoft 365 administration, network and
+        endpoint security (Sophos, ESET), IT service desk operations using
+        GLPI, and computer hardware and asset management.
+      </p>
+      <p class="profile-text">
+        Background in building integrated business systems — <b>HRIS, payroll,
+        attendance/DTR, leave, and overtime</b> — using VB.NET and MySQL, with
+        strong database design, system logic, and troubleshooting skills.
+        Uses AI-assisted development (Claude Code) to accelerate builds,
+        debugging, automation scripting, and documentation.
+      </p>
+      <p class="profile-text">
+        <b>Core strengths:</b> system logic · debugging · troubleshooting ·
+        process automation. <b>Languages:</b> English · Tagalog.
+      </p>
+    </section>
+
+    <aside class="tile tick c4 clock-tile">
+      <div>
+        <p class="tag-label"><b>LIVE</b> — LOCAL TIME (PH)</p>
+        <p class="clock-time" id="clock">--:--:--</p>
+        <p class="clock-date" id="clock-date">&nbsp;</p>
+      </div>
+      <p class="clock-meta">
+        <span class="status-dot"></span>All systems operational
+        <span class="loc">Antipolo City, Rizal · GMT+8</span>
+      </p>
+    </aside>
+
+    <!-- ===== stats ===== -->
+    <div class="tile tick c3 stat-tile reveal"><p class="stat-num"><span data-count="4">0</span>+</p><p class="stat-cap">Years in IT</p></div>
+    <div class="tile tick c3 stat-tile reveal"><p class="stat-num"><span data-count="7">0</span></p><p class="stat-cap">Certifications</p></div>
+    <div class="tile tick c3 stat-tile reveal"><p class="stat-num"><span data-count="5">0</span></p><p class="stat-cap">Systems shipped</p></div>
+    <div class="tile tick c3 stat-tile reveal"><p class="stat-num"><span data-count="1000">0</span>s</p><p class="stat-cap">Records automated</p></div>
+
+    <!-- ===== marquee ===== -->
+    <div class="tile c12 marquee-tile" aria-label="Core skills">
+      <div class="marquee-track">
+        <div class="marquee-seq">
+          <span>VB.NET</span><i>◆</i><span>Python</span><i>◆</i><span>MySQL</span><i>◆</i>
+          <span>Active Directory</span><i>◆</i><span>Microsoft 365</span><i>◆</i>
+          <span>Sophos Firewall</span><i>◆</i><span>ESET Security</span><i>◆</i>
+          <span>GLPI</span><i>◆</i><span>PHP</span><i>◆</i><span>JavaScript</span><i>◆</i>
+          <span>OCR Automation</span><i>◆</i><span>WinForms</span><i>◆</i>
+        </div>
+        <div class="marquee-seq" aria-hidden="true">
+          <span>VB.NET</span><i>◆</i><span>Python</span><i>◆</i><span>MySQL</span><i>◆</i>
+          <span>Active Directory</span><i>◆</i><span>Microsoft 365</span><i>◆</i>
+          <span>Sophos Firewall</span><i>◆</i><span>ESET Security</span><i>◆</i>
+          <span>GLPI</span><i>◆</i><span>PHP</span><i>◆</i><span>JavaScript</span><i>◆</i>
+          <span>OCR Automation</span><i>◆</i><span>WinForms</span><i>◆</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== experience ===== -->
+    <p class="divider"><b>01</b> DEPLOYMENT HISTORY</p>
+
+    <section class="tile tick c6 reveal">
+      <p class="tag-label">CURRENT DEPLOYMENT — MAY 2026 → PRESENT</p>
+      <div class="dep-head">
+        <h3>IT Engineer</h3>
+        <span class="dep-org">@ Intelegencia</span>
+        <span class="uptime" id="uptime">UPTIME: --d</span>
+      </div>
+      <ul class="dep-list">
+        <li>Administer and support company network infrastructure, including Active Directory user accounts, permissions, and OU structure.</li>
+        <li>Manage Microsoft 365 administration: user provisioning, licensing, mailbox, and Teams/SharePoint management.</li>
+        <li>Handle IT service tickets and asset tracking through GLPI, logging incidents and requests within SLA targets.</li>
+        <li>Manage IT asset lifecycle, including computer hardware, peripherals, and inventory documentation.</li>
+        <li>Configure and maintain Sophos Firewall and ESET endpoint security across the network.</li>
+        <li>Troubleshoot hardware, software, and network issues to minimize downtime.</li>
+      </ul>
+    </section>
+
+    <section class="tile tick c6 reveal">
+      <p class="tag-label">PREVIOUS DEPLOYMENTS</p>
+      <div class="log">
+        <div class="log-entry">
+          <p class="log-when">2022.06 → 2026.05</p>
+          <div class="log-what">
+            <b>IT Programmer</b>
+            <span>@ DCI I.T. Solutions</span>
+            <ul>
+              <li>Developed and maintained integrated systems: HRIS, payroll, attendance (DTR), leave, and overtime.</li>
+              <li>Designed database structures and optimized queries for accuracy and performance.</li>
+              <li>Implemented business logic for salary computation and reporting.</li>
+              <li>Troubleshot and improved system performance.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="log-entry">
+          <p class="log-when">2022.01 → 2022.06</p>
+          <div class="log-what">
+            <b>IT Support Engineer</b>
+            <span>@ Teleperformance</span>
+            <ul>
+              <li>Resolved hardware, software, and network issues within defined response and resolution SLA targets.</li>
+              <li>Provided remote technical support and ensured timely issue resolution for end users.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="log-entry">
+          <p class="log-when">2018.11 → 2019.03</p>
+          <div class="log-what">
+            <b>Office Staff / OJT</b>
+            <span>@ Rizal Capital Multi-Purpose Cooperative</span>
+            <ul>
+              <li>Managed records, data entry, and customer inquiries.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== projects ===== -->
+    <p class="divider" id="projects"><b>02</b> SHIPPED &amp; RUNNING</p>
+
+    <section class="tile tick c6 proj-tile reveal">
+      <div>
+        <h3>HRIS + Payroll Platform</h3>
+        <p class="proj-stack">VB.NET / MySQL / LAN-BASED</p>
+        <ul>
+          <li>Designed and developed a complete employee management system covering HRIS, attendance, leave, overtime, and payroll.</li>
+          <li>Implemented end-to-end data flow: DTR → Leave/OT → payroll computation.</li>
+          <li>Automated salary computation using attendance, leave balances (VL/SL), and overtime.</li>
+          <li>Built reporting modules for payroll, attendance, and employee records.</li>
+          <li>Improved data accuracy and reduced manual HR processing.</li>
+        </ul>
+      </div>
+      <p class="proj-metric"><b>DTR → OT → PAYROLL</b><span>fully automated computation pipeline, still in production</span></p>
+    </section>
+
+    <section class="tile tick c6 proj-tile reveal">
+      <div>
+        <h3>OCR Digitization Engine</h3>
+        <p class="proj-stack">PYTHON / WATCHDOG / OCR + PDF PROCESSING</p>
+        <ul>
+          <li>Developed a Python automation tool that monitors scanner OCR output and automatically renames scanned employee records based on extracted employee name and ID.</li>
+          <li>Streamlined conversion of thousands of hard-copy records to organized soft copies.</li>
+          <li>Eliminated manual file renaming and reduced processing time.</li>
+        </ul>
+      </div>
+      <p class="proj-metric"><b>1000s OF FILES</b><span>processed hands-free, manual renaming eliminated</span></p>
+    </section>
+
+    <section class="tile tick c6 proj-tile reveal">
+      <div>
+        <h3>DCI Company Website</h3>
+        <p class="proj-stack">CMS-BASED STATIC MARKETING WEBSITE</p>
+        <ul>
+          <li>Built and maintains the company's static marketing website using a content management system (CMS).</li>
+          <li>Manages site content, structure, and updates to support the company's online presence.</li>
+        </ul>
+      </div>
+      <p class="proj-metric"><b>LIVE</b><span>maintained continuously since launch</span></p>
+    </section>
+
+    <section class="tile tick c6 proj-tile reveal">
+      <div>
+        <h3>Purchase Order System</h3>
+        <p class="proj-stack">HTML / CSS</p>
+        <ul>
+          <li>Developed a standardized, company-branded HTML/CSS Purchase Order template for DCI Int'l I.T. Solutions &amp; Services Corp.</li>
+          <li>Replicated official PO layout including itemized product tables, deal details, and signature blocks for consistent printing and use.</li>
+        </ul>
+      </div>
+      <p class="proj-metric"><b>ONE TEMPLATE</b><span>every PO in the company, print-ready</span></p>
+    </section>
+
+    <!-- ===== skills ===== -->
+    <p class="divider"><b>03</b> LOADED MODULES</p>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">PROGRAMMING &amp; DEVELOPMENT</p>
+      <div class="tags">
+        <span class="mod-tag hot">VB.NET</span>
+        <span class="mod-tag hot">Python</span>
+        <span class="mod-tag">C# (basic)</span>
+        <span class="mod-tag">PHP</span>
+        <span class="mod-tag">JavaScript</span>
+        <span class="mod-tag">WinForms</span>
+        <span class="mod-tag">LAN-based systems</span>
+      </div>
+    </section>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">DATABASE</p>
+      <div class="tags">
+        <span class="mod-tag hot">MySQL Workbench</span>
+        <span class="mod-tag">MS Access</span>
+        <span class="mod-tag">XAMPP</span>
+        <span class="mod-tag">Database design</span>
+        <span class="mod-tag">Query optimization</span>
+      </div>
+    </section>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">NETWORK ADMINISTRATION</p>
+      <div class="tags">
+        <span class="mod-tag hot">Active Directory</span>
+        <span class="mod-tag hot">Microsoft 365 Admin</span>
+        <span class="mod-tag hot">Sophos Firewall</span>
+        <span class="mod-tag hot">ESET Endpoint</span>
+        <span class="mod-tag">LAN/WAN setup</span>
+        <span class="mod-tag">OU structure</span>
+        <span class="mod-tag">Teams/SharePoint</span>
+      </div>
+    </section>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">IT SERVICE MANAGEMENT</p>
+      <div class="tags">
+        <span class="mod-tag hot">GLPI ticketing</span>
+        <span class="mod-tag">SLA incident handling</span>
+        <span class="mod-tag">Asset lifecycle</span>
+        <span class="mod-tag">License management</span>
+        <span class="mod-tag">Inventory documentation</span>
+      </div>
+    </section>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">HARDWARE &amp; SUPPORT</p>
+      <div class="tags">
+        <span class="mod-tag">Hardware diagnostics</span>
+        <span class="mod-tag">Repair</span>
+        <span class="mod-tag">Workstation setup</span>
+        <span class="mod-tag">Peripheral maintenance</span>
+        <span class="mod-tag">Remote support</span>
+        <span class="mod-tag">On-site support</span>
+      </div>
+    </section>
+
+    <section class="tile tick c4 mod-tile reveal">
+      <p class="tag-label">AUTOMATION &amp; AI</p>
+      <div class="tags">
+        <span class="mod-tag hot">Process automation</span>
+        <span class="mod-tag hot">OCR data extraction</span>
+        <span class="mod-tag">Bulk digitization</span>
+        <span class="mod-tag">AI-assisted dev (Claude Code)</span>
+      </div>
+      <p class="mod-note">
+        Python automation for bulk document digitization — thousands of
+        scanned employee records renamed and organized automatically.
+      </p>
+    </section>
+
+    <!-- ===== certs + edu ===== -->
+    <p class="divider"><b>04</b> VERIFIED CREDENTIALS</p>
+
+    <section class="tile tick c7 reveal">
+      <p class="tag-label">CERTIFICATIONS</p>
+      <div class="cert-rows">
+        <div class="cert-row"><span>Sophos Firewall Certified Engineer v21.0</span><em>Sophos</em></div>
+        <div class="cert-row"><span>Certified ESET XDR Platform Professional</span><em>ESET</em></div>
+        <div class="cert-row"><span>Certified ESET Managed Cloud Security Professional</span><em>ESET</em></div>
+        <div class="cert-row"><span>ESET Technical Support Specialist — L1</span><em>ESET</em></div>
+        <div class="cert-row"><span>Malware Support Specialist</span><em>Security</em></div>
+        <div class="cert-row"><span>Computer System Servicing NC-II</span><em>TESDA</em></div>
+        <div class="cert-row"><span>HP Certified Hardware &amp; Support Specialist</span><em>HP</em></div>
+      </div>
+    </section>
+
+    <section class="tile tick c5 edu-tile reveal">
+      <p class="tag-label">EDUCATION &amp; LANGUAGES</p>
+      <div class="row">
+        <p>Degree</p>
+        <p class="big">BS Computer Science</p>
+      </div>
+      <div class="row">
+        <p>Languages</p>
+        <p class="big">English · Tagalog</p>
+      </div>
+    </section>
+
+    <!-- ===== contact ===== -->
+    <section class="tile c12 contact-tile reveal">
+      <p class="tag-label"><b>05</b> — OPEN CHANNEL</p>
+      <h2 class="contact-mega">Need someone who<br />keeps things <span>running?</span></h2>
+      <p class="contact-sub">
+        Systems development, network administration, IT engineering — I'm open
+        to the right opportunity. Direct lines below, no forms.
+      </p>
+      <div class="contact-ctas">
+        <a class="btn btn-solid" href="mailto:mjquibuyen10@gmail.com">mjquibuyen10@gmail.com</a>
+        <a class="btn btn-line" href="tel:+639762524908">0976-252-4908</a>
+        <a class="btn btn-line" href="tel:+639660845114">0966-084-5114</a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>MARK JASON QUIBUYEN — ANTIPOLO CITY, RIZAL, PH</span>
+      <span>EN · TL</span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- theme toggle ---- */
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-btn');
+    var lightMq = window.matchMedia('(prefers-color-scheme: light)');
+    function effectiveTheme() {
+      var set = root.getAttribute('data-theme');
+      if (set === 'dark' || set === 'light') return set;
+      return lightMq.matches ? 'light' : 'dark';
+    }
+    function labelFor(theme) {
+      return theme === 'dark' ? '◐ LIGHT MODE' : '◑ DARK MODE';
+    }
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      btn.textContent = labelFor(theme);
+      try { localStorage.setItem('mjq-theme', theme); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('mjq-theme'); } catch (e) {}
+    if (saved === 'dark' || saved === 'light') {
+      applyTheme(saved);
+    } else {
+      btn.textContent = labelFor(effectiveTheme());
+    }
+    btn.addEventListener('click', function () {
+      applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark');
+    });
+
+    /* ---- clock (PH time) ---- */
+    var clockEl = document.getElementById('clock');
+    var dateEl = document.getElementById('clock-date');
+    var timeFmt = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila', hour12: false,
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    var dateFmt = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila',
+      weekday: 'short', year: 'numeric', month: 'short', day: '2-digit'
+    });
+    function tick() {
+      var now = new Date();
+      clockEl.textContent = timeFmt.format(now);
+      dateEl.textContent = dateFmt.format(now).toUpperCase();
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ---- uptime since current role start ---- */
+    var uptimeEl = document.getElementById('uptime');
+    if (uptimeEl) {
+      var start = new Date('2026-05-01T00:00:00+08:00');
+      var days = Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+      uptimeEl.textContent = 'UPTIME: ' + days + 'd';
+    }
+
+    /* ---- reveals + counters ---- */
+    var reveals = document.querySelectorAll('.reveal');
+    function runCounter(el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      if (reduced) { el.textContent = target; return; }
+      var t0 = null;
+      var dur = 1100;
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    if (reduced || !('IntersectionObserver' in window)) {
+      reveals.forEach(function (el) { el.classList.add('in-view'); });
+      document.querySelectorAll('[data-count]').forEach(runCounter);
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            entry.target.querySelectorAll('[data-count]').forEach(runCounter);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+  })();
+</script>
